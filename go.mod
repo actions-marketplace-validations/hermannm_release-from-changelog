@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	hermannm.dev/devlog v0.7.1
-	hermannm.dev/errclose v0.1.1
+	hermannm.dev/errclose v0.1.2
 	hermannm.dev/wrap v0.5.0
 )
 
