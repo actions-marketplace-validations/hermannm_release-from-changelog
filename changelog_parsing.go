@@ -16,7 +16,7 @@ import (
 func getChangelogEntry(
 	changelogPath string,
 	versionToFind string,
-) (changelogEntry string, returnedErr error) {
+) (changelogEntry string, returnErr error) {
 	absolutePath, err := filepath.Abs(changelogPath)
 	if err != nil {
 		return "", wrap.Errorf(
@@ -27,7 +27,7 @@ func getChangelogEntry(
 	if err != nil {
 		return "", wrap.Errorf(err, "Failed to open changelog file at path '%s'", changelogPath)
 	}
-	defer errclose.Closef(file, &returnedErr, "changelog file at path '%s'", changelogPath)
+	defer errclose.Closef(file, &returnErr, "changelog file at path '%s'", changelogPath)
 
 	var entryLines []string
 	foundEntry := false
@@ -174,6 +174,12 @@ func removeParagraphLinebreaks(lines []string) []string {
 		}
 		// If we're in a code block, then we don't want to remove line breaks
 		if isInCodeBlock {
+			newLines = append(newLines, line)
+			continue
+		}
+
+		// Don't remove linebreaks in tables
+		if strings.HasPrefix(line, "|") {
 			newLines = append(newLines, line)
 			continue
 		}

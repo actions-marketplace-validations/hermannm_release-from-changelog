@@ -10,7 +10,6 @@ import (
 
 	"hermannm.dev/errclose"
 	"hermannm.dev/wrap"
-	"hermannm.dev/wrap/ctxwrap"
 )
 
 type GitHubAPIClient struct {
@@ -26,7 +25,7 @@ func (client GitHubAPIClient) createRelease(
 	repoName string,
 	repoOwner string,
 	authToken string,
-) (release CreatedRelease, returnedErr error) {
+) (release CreatedRelease, returnErr error) {
 	url := fmt.Sprintf("%s/repos/%s/%s/releases", client.apiURL, repoOwner, repoName)
 
 	requestBody := CreateReleaseRequest{
@@ -65,11 +64,10 @@ func (client GitHubAPIClient) createRelease(
 	if err != nil {
 		return CreatedRelease{}, wrap.Error(err, "Failed to send create release request to GitHub")
 	}
-	defer errclose.Close(response.Body, &returnedErr, "GitHub response body")
+	defer errclose.Close(response.Body, &returnErr, "GitHub response body")
 
 	if !isSuccessResponse(response) {
-		return CreatedRelease{}, ctxwrap.NewErrorWithAttrs(
-			ctx,
+		return CreatedRelease{}, wrap.NewErrorWithAttrs(
 			"Got unsuccessful response from GitHub when trying to create release",
 			"responseStatus", response.StatusCode,
 			"responseBody", readErrorResponseBody(response),
